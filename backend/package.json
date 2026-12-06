@@ -10,7 +10,7 @@
   "scripts": {
     "build": "npx tsc",
     "prestart": "npm run build",
-    "start": "npx nodemon dist/index.js",
+    "start": "npx nodemon dist/local.js",
     "watch": "npx tsc -w",
     "dev": "npx concurrently --kill-others \"npm run watch\" \"npm start\"",
     "create-user": "npm run build && node dist/scripts/createUser.js"
