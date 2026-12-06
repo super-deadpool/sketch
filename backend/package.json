@@ -1,19 +1,21 @@
 {
-  "type": "module",
+  "type": "commonjs",
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.6",
+    "esbuild": "^0.25.12",
     "typescript": "^7.0.2"
   },
   "scripts": {
-    "build": "npx tsc",
-    "prestart": "npm run build",
-    "start": "npx nodemon dist/index.js",
+    "build": "npx tsc --noEmit && npx esbuild src/index.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/index.js --log-level=warning",
+    "compile": "npx tsc",
+    "prestart": "npm run compile",
+    "start": "npx nodemon dist/local.js",
     "watch": "npx tsc -w",
     "dev": "npx concurrently --kill-others \"npm run watch\" \"npm start\"",
-    "create-user": "npm run build && node dist/scripts/createUser.js"
+    "create-user": "npm run compile && node dist/scripts/createUser.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

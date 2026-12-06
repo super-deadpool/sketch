@@ -61,23 +61,27 @@ if (!username) {
     process.exit(1);
 }
 
-const password = await promptHidden(`Password for ${username}: `);
-if (password.length < 6) {
-    console.error("Password must be at least 6 characters");
-    process.exit(1);
+async function main(username: string): Promise<void> {
+    const password = await promptHidden(`Password for ${username}: `);
+    if (password.length < 6) {
+        console.error("Password must be at least 6 characters");
+        process.exit(1);
+    }
+
+    await mongoose.connect(MONGO_URI);
+
+    const update = { passwordHash: await bcrypt.hash(password, 12) };
+
+    const existing = await User.findOne({ username });
+    if (existing) {
+        await User.updateOne({ _id: existing._id }, { $set: update });
+        console.log(`Updated user "${username}"`);
+    } else {
+        await User.create({ username, ...update });
+        console.log(`Created user "${username}"`);
+    }
+
+    await mongoose.disconnect();
 }
 
-await mongoose.connect(MONGO_URI);
-
-const update = { passwordHash: await bcrypt.hash(password, 12) };
-
-const existing = await User.findOne({ username });
-if (existing) {
-    await User.updateOne({ _id: existing._id }, { $set: update });
-    console.log(`Updated user "${username}"`);
-} else {
-    await User.create({ username, ...update });
-    console.log(`Created user "${username}"`);
-}
-
-await mongoose.disconnect();
+void main(username);
