@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "backend": {
+      "root": "backend",
+      "framework": "express",
+      "ignoreCommand": "git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- \"$(git rev-parse --show-toplevel)/backend\""
+    },
+    "frontend": {
+      "root": "frontend",
+      "framework": "angular",
+      "buildCommand": "ng build",
+      "outputDirectory": "dist/frontend/browser",
+      "ignoreCommand": "git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- \"$(git rev-parse --show-toplevel)/frontend\" \"$(git rev-parse --show-toplevel)/backend/src/types/api.ts\"",
+      "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "backend" } },
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
+  ]
+}
