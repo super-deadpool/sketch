@@ -4,7 +4,11 @@ import { connectDb } from "./db.js";
 import { PORT } from "./environment.js";
 import app from "./index.js";
 
-await connectDb();
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-});
+async function main(): Promise<void> {
+    await connectDb();
+    app.listen(PORT, () => {
+        console.log(`Server is running on port ${PORT}`);
+    });
+}
+
+void main();
