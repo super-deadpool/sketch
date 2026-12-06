@@ -1,0 +1,154 @@
+<header class="view-title">Explorer</header>
+
+<div class="section-header">
+  <span class="section-name">Sketches</span>
+  <div class="actions">
+    <button ui-button variant="ghost" size="sm" iconOnly title="New Drawing…" aria-label="New drawing" (click)="newItem('drawing')">
+      <ui-icon name="file-plus" [strokeWidth]="1.5" />
+    </button>
+    <button ui-button variant="ghost" size="sm" iconOnly title="New Folder…" aria-label="New folder" (click)="newItem('folder')">
+      <ui-icon name="folder-plus" [strokeWidth]="1.5" />
+    </button>
+    <button ui-button variant="ghost" size="sm" iconOnly title="Refresh Explorer" aria-label="Refresh" [loading]="store.loading()" (click)="refresh()">
+      <ui-icon name="refresh" [strokeWidth]="1.5" />
+    </button>
+    <button ui-button variant="ghost" size="sm" iconOnly title="Collapse Folders" aria-label="Collapse folders" (click)="store.collapseAll()">
+      <ui-icon name="chevrons-down-up" [strokeWidth]="1.5" />
+    </button>
+  </div>
+</div>
+
+<div
+  #tree
+  class="tree"
+  role="tree"
+  tabindex="0"
+  aria-label="Drawings and folders"
+  [attr.aria-activedescendant]="activeDescendant()"
+  [class.drop-root]="dropTarget() === ''"
+  (keydown)="onTreeKeydown($event)"
+  (click)="onTreeClick($event)"
+  (contextmenu)="openMenu($event, null)"
+  (dragover)="onDragOver($event, null)"
+  (drop)="onDrop($event)"
+>
+  @if (!store.nodes()) {
+    @if (store.error(); as error) {
+      <div class="message">
+        <ui-callout tone="error">
+          <p>Couldn't load your drawings. {{ error.message }}</p>
+          <button ui-button size="sm" [loading]="store.loading()" (click)="refresh()">Try again</button>
+        </ui-callout>
+      </div>
+    } @else {
+      @for (w of [62, 48, 70, 40, 55]; track $index) {
+        <div class="row" aria-hidden="true"><span class="skeleton" [style.width.%]="w"></span></div>
+      }
+    }
+  } @else {
+    @for (row of rows(); track rowKey(row)) {
+      @if (row.kind === 'create' || isRenaming(row)) {
+        @let type = row.kind === 'create' ? row.type : row.node.type;
+        <div class="row editing" [style.--depth]="row.depth">
+          @for (g of guides[row.depth]; track g) {
+            <span class="guide" [style.--level]="g"></span>
+          }
+          <span class="twistie">
+            @if (type === 'folder') {
+              <ui-icon name="chevron-right" [strokeWidth]="1.5" />
+            }
+          </span>
+          <ui-icon class="kind" [class.drawing]="type === 'drawing'" [name]="type === 'folder' ? 'folder' : 'shapes'" [strokeWidth]="1.5" />
+          <div class="name-field">
+            <input
+              #nameInput
+              class="name-input"
+              spellcheck="false"
+              autocomplete="off"
+              [attr.aria-label]="type === 'folder' ? 'Folder name' : 'Drawing name'"
+              [attr.aria-invalid]="inputError() ? 'true' : null"
+              (keydown)="onNameKeydown($event)"
+              (input)="onNameInput()"
+              (blur)="commitName(true)"
+              (click)="$event.stopPropagation()"
+            />
+            @if (inputError(); as error) {
+              <p class="name-error" role="alert">{{ error }}</p>
+            }
+          </div>
+        </div>
+      } @else {
+        @let node = row.node;
+        <div
+          class="row"
+          role="treeitem"
+          draggable="true"
+          [id]="'tree-' + node.id"
+          [title]="node.name"
+          [style.--depth]="row.depth"
+          [attr.aria-level]="row.depth + 1"
+          [attr.aria-expanded]="node.type === 'folder' ? row.expanded : null"
+          [attr.aria-selected]="selectedId() === node.id"
+          [class.selected]="selectedId() === node.id"
+          [class.active]="tabs.activeId() === node.id"
+          [class.drop-zone]="inDropZone(node)"
+          [class.dragging]="dragId() === node.id"
+          (click)="onRowClick(node)"
+          (contextmenu)="openMenu($event, node)"
+          (dragstart)="onDragStart($event, node)"
+          (dragover)="onDragOver($event, node)"
+          (drop)="onDrop($event)"
+          (dragend)="onDragEnd()"
+        >
+          @for (g of guides[row.depth]; track g) {
+            <span class="guide" [style.--level]="g"></span>
+          }
+          <span class="twistie">
+            @if (node.type === 'folder') {
+              <ui-icon [name]="row.expanded ? 'chevron-down' : 'chevron-right'" [strokeWidth]="1.5" />
+            }
+          </span>
+          <ui-icon
+            class="kind"
+            [class.drawing]="node.type === 'drawing'"
+            [name]="node.type === 'folder' ? (row.expanded ? 'folder-open' : 'folder') : 'shapes'"
+            [strokeWidth]="1.5"
+          />
+          <span class="label">{{ node.name }}</span>
+        </div>
+      }
+    }
+
+    @if (store.isEmpty() && !store.editing()) {
+      <div class="message empty">
+        <p>You don't have any drawings yet.</p>
+        <button ui-button variant="primary" fullWidth (click)="newItem('drawing', null)">New Drawing</button>
+        <button ui-button fullWidth (click)="newItem('folder', null)">New Folder</button>
+      </div>
+    }
+  }
+</div>
+
+@if (menu(); as m) {
+  <ui-context-menu
+    [items]="m.items"
+    [x]="m.x"
+    [y]="m.y"
+    (action)="runMenuAction($event)"
+    (closed)="menu.set(null)"
+  />
+}
+
+<ui-modal
+  [open]="deleteOpen()"
+  [title]="pendingDelete()?.type === 'folder' ? 'Delete folder?' : 'Delete drawing?'"
+  [description]="deleteText()"
+  (dismissed)="pendingDelete.set(null)"
+>
+  <div modal-footer>
+    <button ui-button (click)="pendingDelete.set(null)">Cancel</button>
+    <button ui-button variant="danger" autofocus [loading]="deleting()" (click)="confirmDelete()">
+      Delete
+    </button>
+  </div>
+</ui-modal>

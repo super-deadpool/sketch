@@ -1,0 +1,77 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+:host(.resizing) {
+  cursor: col-resize;
+  user-select: none;
+}
+
+.body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  min-width: 0;
+  background: var(--color-bg-sidebar);
+  box-shadow: inset -1px 0 0 var(--color-divider);
+
+  &.hidden {
+    display: none;
+  }
+
+  // Mobile: a drawer over the editor, next to the activity bar.
+  &.mobile {
+    position: absolute;
+    inset: 0 auto 0 var(--activitybar-width);
+    z-index: calc(var(--z-scrim) + 1);
+    width: min(var(--sidebar-width), calc(100vw - var(--activitybar-width) - 48px));
+    box-shadow: var(--shadow-md);
+  }
+}
+
+// Invisible 4px hit area straddling the sidebar edge; shows the accent on hover.
+.sash {
+  position: relative;
+  z-index: var(--z-sidebar);
+  width: 4px;
+  margin: 0 -2px;
+  flex-shrink: 0;
+  cursor: col-resize;
+  transition: background var(--duration) var(--ease-out);
+
+  &:hover,
+  :host(.resizing) & {
+    background: var(--color-accent);
+    transition-delay: 150ms;
+  }
+}
+
+.scrim {
+  position: absolute;
+  inset: 0 0 0 var(--activitybar-width);
+  z-index: var(--z-scrim);
+  background: var(--color-overlay);
+}
+
+.editor-group {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  background: var(--color-bg);
+}
+
+.editor {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}

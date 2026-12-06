@@ -1,0 +1,202 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+.view-title {
+  display: flex;
+  align-items: center;
+  height: var(--tabs-height);
+  padding: 0 var(--space-5);
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  height: var(--tree-row-height);
+  padding: 0 var(--space-1) 0 var(--space-5);
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.section-name {
+  flex: 1;
+}
+
+// VS Code shows the section actions only while the sidebar is hovered/focused.
+.actions {
+  display: flex;
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+
+  button {
+    width: 22px;
+    height: 22px;
+  }
+}
+:host(:hover) .actions,
+:host(:focus-within) .actions {
+  opacity: 1;
+}
+@media (hover: none) {
+  .actions {
+    opacity: 1;
+  }
+}
+
+.tree {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding-bottom: var(--space-6);
+  overflow: auto;
+  outline: none;
+
+  &.drop-root {
+    background: var(--color-accent-soft);
+  }
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--tree-row-height);
+  padding-left: calc(var(--space-2) + var(--depth, 0) * var(--tree-indent));
+  padding-right: var(--space-2);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--color-bg-hover);
+  }
+  &.selected {
+    background: var(--color-bg-active);
+  }
+  &.drop-zone {
+    background: var(--color-accent-soft);
+  }
+  &.dragging {
+    opacity: 0.5;
+  }
+
+  .skeleton {
+    height: 10px;
+    margin-left: var(--space-3);
+  }
+}
+
+// Selection gets the accent outline only while the tree has keyboard focus.
+.tree:focus-visible .row.selected {
+  background: var(--color-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--space-2) + var(--level) * var(--tree-indent) + 7px);
+  border-left: 1px solid var(--color-divider);
+}
+.tree:hover .guide {
+  border-color: var(--color-border);
+}
+
+.twistie {
+  display: inline-flex;
+  width: 16px;
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+}
+
+.kind {
+  color: var(--color-text-secondary);
+
+  &.drawing {
+    color: var(--color-purple);
+  }
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.active .label {
+  font-weight: var(--weight-medium);
+}
+
+// ---- Inline name input --------------------------------------------------------
+.row.editing {
+  cursor: default;
+  &:hover {
+    background: none;
+  }
+}
+
+.name-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.name-input {
+  display: block;
+  width: 100%;
+  height: 20px;
+  padding: 0 4px;
+  border: none;
+  border-radius: var(--radius-xs);
+  background: var(--color-bg);
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+  font-size: 13px;
+  outline: none;
+
+  &[aria-invalid='true'] {
+    box-shadow: inset 0 0 0 1px var(--color-danger);
+  }
+}
+
+// VS Code's validation message: a box hanging under the input.
+.name-error {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  padding: 4px 6px;
+  background: var(--color-danger-bg);
+  box-shadow: inset 0 0 0 1px var(--color-danger);
+  font-size: var(--text-xs);
+  white-space: normal;
+}
+
+.message {
+  padding: var(--space-2) var(--space-5);
+
+  &.empty {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    color: var(--color-text-secondary);
+  }
+
+  ui-callout button {
+    margin-top: var(--space-2);
+  }
+}
